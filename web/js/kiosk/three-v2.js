@@ -44,7 +44,9 @@ export function create(canvas, { center, frame, tick, fail, places, dark }) {
     resize() {
       scene.resize(canvas.clientWidth, canvas.clientHeight);
     },
-    project({ x, y, z }) {
+    project({ x, y, z }, id) {
+      const visual = scene.byId.get(id);
+      if (visual?.detailModel) y = visual.placed.anchor.y;
       let out = {};
       return scene.toScreenXYZ(x, y + 1, z, out) ? [out.x, out.y] : null;
     },
@@ -87,7 +89,7 @@ export function create(canvas, { center, frame, tick, fail, places, dark }) {
         delta.setLength(
           Math.min(
             850,
-            Math.max(45, length * Math.exp(t * (act === "in" ? -1.35 : 1.35)))
+            Math.max(controls.minDistance, length * Math.exp(t * (act === "in" ? -1.35 : 1.35)))
           )
         );
       else {
@@ -102,6 +104,16 @@ export function create(canvas, { center, frame, tick, fail, places, dark }) {
       }
       camera.position.copy(goal).add(delta);
       scene.clampTarget();
+      scene.invalidate();
+    },
+    snapshot() {
+      return {position:camera.position.clone(), target:controls.target.clone()};
+    },
+    restore(view) {
+      scene.tween = null;
+      camera.position.copy(view.position);
+      controls.target.copy(view.target);
+      controls.update();
       scene.invalidate();
     },
     update(id, route) {

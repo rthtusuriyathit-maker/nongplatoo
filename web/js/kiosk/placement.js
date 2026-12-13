@@ -1,4 +1,5 @@
 import { building3dStyle } from "/shared/building3dStyles.js";
+import { cafeRestroomRing } from "./facilities.js";
 import { COURTYARD, COURTYARD_LINKS } from "/shared/campusAreas.js";
 export let FOOTPRINTS = { buildings: [], roads: [] };
 // Draw pedestrian links from the same coordinates used by the directions.
@@ -212,6 +213,7 @@ function parkingLot(project, building) {
 }
 
 export function placeBuildings(buildings, project, styleOf = building3dStyle) {
+  const courtyard = buildings.find(b => b.id === "parking-10");
   const parking = buildings.find(b => b.id === "parking-1");
   const isStrip = f =>
     f.kind === "roof" && f.osmId >= 830679891 && f.osmId <= 830679895;
@@ -223,12 +225,14 @@ export function placeBuildings(buildings, project, styleOf = building3dStyle) {
     .filter(f => !lot || !isStrip(f))
     .map(f => ({
       f,
-      poly: f.ring.map(([lat, lng]) => project(lat, lng)),
+      poly: (f.osmId === 830665352 && buildings.some(b=>b.id==="wc-cafe")
+        ? cafeRestroomRing() : f.ring).map(([lat, lng]) => project(lat, lng)),
     }));
   const claimed = new Map();
   const loose = [];
 
   for (const b of buildings) {
+    if (b === courtyard) continue;
     if (lot && b.id === "parking-1") continue;
     const lat = Number(b.latitude);
     const lng = Number(b.longitude);
@@ -257,8 +261,34 @@ export function placeBuildings(buildings, project, styleOf = building3dStyle) {
         best = i;
       }
     });
+    if (best >= 0 && b.id === "personnel-registration") {
+      // Shift the facade toward the roundabout, keeping the original GPS fix.
+      shapes[best].poly = shapes[best].poly.map(([x,z]) => [x-.38,z-1.35]);
+    }
     if (best >= 0) claimed.set(best, [...(claimed.get(best) ?? []), b]);
     else loose.push({ b, p });
+  }
+
+  // The cafe occupies the end of Building 1 nearest its own pin. Partition
+  // only the shared footprint, leaving independently surveyed outlines alone.
+  for (const [i, owners] of claimed) {
+    const cafe = owners.find(b => b.id === "plernfae-cafe");
+    const block = owners.find(b => b.id === "building-1");
+    if (!cafe || !block || owners.length !== 2) continue;
+    const s = shapes[i], box = orientedBox(s.poly);
+    const { c, u, v, a, b } = box;
+    if (a < 16 || b < 4) continue;
+    const pin = project(+cafe.latitude, +cafe.longitude);
+    const side = (pin[0]-c[0])*u[0] + (pin[1]-c[1])*u[1] > 0 ? 1 : -1;
+    const offset = (along, across = 0) => c.map((n,k) => n + side*along*u[k] + across*v[k]);
+    // The cafe backs onto the end wall. Fit its facade across the block
+    // and retain the exported model's width-to-depth ratio.
+    const half = Math.min(b * 11.905 / 19.01, a * .4);
+    s.poly = boxPoly({ ...box, c: offset(-half), a: a-half });
+    claimed.set(i, [block]);
+    claimed.set(shapes.length, [cafe]);
+    shapes.push({f:s.f, poly:boxPoly({u,v,c:offset(a-half),a:half,b})});
+    break;
   }
 
   const wallHeight = owners => {
@@ -276,6 +306,27 @@ export function placeBuildings(buildings, project, styleOf = building3dStyle) {
     const owners = claimed.get(i);
     const roofOnly = s.f.kind === "roof";
     const c = polygonCentroid(s.poly);
+    if (courtyard && s.f.osmId === 830679886 && roofOnly) {
+      // Two illustrative rows with a central drive aisle, clear of perimeter roads.
+      const {c:[x,z],u,v} = orientedBox(s.poly);
+      const pitch = 2.75, rows = [];
+      for (const side of [-1,1]) {
+        for (let i=0; i<6; i++) {
+          const cx=-4.2+i*pitch, cz=2+side*5.25;
+          const outline=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+            const l=cx+a*pitch/2, d=cz+b*2.4;
+            return [x+l*u[0]+d*v[0],z+l*u[1]+d*v[1]];
+          });
+          rows.push({x:cx,z:cz,front:-side,outline});
+        }
+      }
+      const bounds = [[-6,-6],[11.7,-6],[11.7,10],[-6,10]].map(([l,d]) =>
+        [x+l*u[0]+d*v[0], z+l*u[1]+d*v[1]]);
+      placed.push({ids:[courtyard.id], poly:bounds, height:3.2, roofRise:0,
+        roofOnly:false, style:null, accent:courtyard.accent, anchor:point(x,3.2,z),
+        parking:{outdoor:true,slab:s.poly,x,z,angle:Math.atan2(-u[1],u[0]),rows,pitch,slabHeight:SLAB_TOP_M}});
+      return;
+    }
     if (owners) {
       const style = styleOf(owners[0].id);
       const height = wallHeight(owners);

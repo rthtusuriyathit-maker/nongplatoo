@@ -120,6 +120,7 @@ QR ข่าวสารวิทยาลัย|College news QR code
 ยังไม่มีข้อมูลทางเดินถึงทางเข้าจุดนี้ ลองสอบถามประชาสัมพันธ์ค่ะ|No mapped route to this entrance. Ask at the information desk.
 ข้อมูลสถานที่|Place details
 กลับไปที่รายการ|Back to list
+กลับไปที่สาขาวิชา|Back to departments
 ดูเส้นทาง|Directions
 ส่งไปมือถือ|Send to phone
 สแกนด้วยมือถือ|Scan with your phone

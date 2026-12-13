@@ -138,8 +138,8 @@ export function flat(
       ctx.shadowOffsetY = 3;
       draw(
         p.poly,
-        sel ? "#ffdb80" : dark ? "#286286" : "#accbdc",
-        sel ? "#ec901e" : dark ? "#8abcda" : "#719eb8",
+        p.style?.roof ?? (dark ? "#286286" : "#accbdc"),
+        sel ? "#ffae23" : dark ? "#bdd1dd" : "#f9fcff",
         sel ? 3 : 1.2
       );
       ctx.shadowColor = "transparent";
@@ -205,6 +205,11 @@ export function flat(
         Math.exp((act === "in" ? 1 : act === "out" ? -1 : 0) * t * 1.7),
         (act === "cw" ? 1 : act === "ccw" ? -1 : 0) * t * 1.6
       );
+    },
+    snapshot: () => ({...view}),
+    restore(saved) {
+      view = {...saved};
+      focus(saved);
     },
     update(next, r) {
       id = next;

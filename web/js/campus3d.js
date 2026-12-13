@@ -14,6 +14,7 @@
 import { campusTextures, alignedUV, facadeUV, addArchitecture, addLandscape } from "./campus-detail.js";
 import { addParking } from "./parking.js";
 import * as THREE from "three";
+import { campusModelId, loadCampusModels, cancelCampusModels, paintDetailedModel } from "./campus-models.js";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -326,6 +327,7 @@ export class CampusScene {
   }
 
   dispose() {
+    cancelCampusModels(this);
     cancelAnimationFrame(this.raf);
     const canvas = this.renderer.domElement;
     canvas.removeEventListener("pointerdown", this.onPointerDown);
@@ -461,6 +463,7 @@ export class CampusScene {
 
   /** Rebuild every building from the current list (pins/floors may have been edited in admin). */
   setBuildings(buildings) {
+    cancelCampusModels(this);
     disposeObject(this.buildingGroup); // buildings, lawn and selection ring
     this.buildingGroup.clear();
     this.halo = null;
@@ -469,10 +472,6 @@ export class CampusScene {
 
     const { placed, context } = placeBuildings(buildings, this.project);
 
-    // Only recolor the model. Preserve footprint, roof type, height and source data.
-    for (const p of placed) {
-      if (!p.open && !p.parking) p.style = {...p.style, wall:"#fffdf5", roof:"#508bb8", trim:"#6daeb1"};
-    }
     // Soft campus "lawn" under the real buildings, so the college reads as one place.
     const box = new THREE.Box3();
     for (const p of placed) for (const [x, z] of p.poly) box.expandByPoint(new THREE.Vector3(x, 0, z));
@@ -490,10 +489,26 @@ export class CampusScene {
     this.buildingGroup.add(lawn);
 
     const all = [...context, ...placed];
-    addArchitecture(this.buildingGroup, placed.filter(p => !p.parking));
+    addArchitecture(this.buildingGroup, placed.filter(p => !p.parking && !campusModelId(p)));
     const field=FOOTBALL_FIELD.map(([lat,lng])=>this.project(lat,lng));
     const roads=FOOTPRINTS.roads.map(r=>({width:r.width,path:r.path.map(([lat,lng])=>this.project(lat,lng))}));
-    this.grove=addLandscape(this.buildingGroup,[field,...all.map(p=>p.poly)],roads,box);
+    const noTrees = [field, ...all.map(p => p.poly)];
+    // Keep the lawn and approach beside the cafe restroom clear.
+    const wc = placed.find(p => p.ids.includes("wc-cafe"));
+    if (wc) {
+      const {c,u,v} = orientedBox(wc.poly);
+      const along = Math.sign(u[0]), across = Math.sign(v[1]);
+      noTrees.push([[-7,-2],[14,-2],[14,11],[-7,11]].map(([a,b]) =>
+        c.map((n,k) => n + along*a*u[k] + across*b*v[k])));
+    }
+    const cafe = placed.find(p => campusModelId(p) === "plernfae-cafe");
+    if (cafe) {
+      // Reserve the space between the storefront and the pedestrian path.
+      const {v} = orientedBox(cafe.poly);
+      const shift = Math.sign(v[0]) * 8;
+      noTrees.push(cafe.poly.map(([x,z]) => [x + shift*v[0], z + shift*v[1]]));
+    }
+    this.grove=addLandscape(this.buildingGroup,noTrees,roads,box);
     this.renderer.shadowMap.needsUpdate=true;
     const aprons=[];
     for (const p of all) {
@@ -517,7 +532,7 @@ export class CampusScene {
       if (p.open) {
         // nothing to build — the grass is drawn with the ground
       } else if (p.parking) {
-        parts.push(new THREE.Mesh(prism(p.poly,p.parking.slabHeight),roof));
+        parts.push(new THREE.Mesh(prism(p.parking.slab ?? p.poly,p.parking.slabHeight),roof));
         addParking(group,p);
       } else if (p.roofOnly) {
         // The slab starts at ground level, including where it crosses the lawn edge.
@@ -566,6 +581,27 @@ export class CampusScene {
         m.add(e);
         edges.push(e);
       }
+      if (campusModelId(p)) addArchitecture(group, [p]);
+      if (p.ids[0]?.startsWith("wc-")) {
+        // Align a recessed-looking double door with the end of the access path.
+        const ends = roads.filter(r=>r.path.length).map(r=>r.path.at(-1));
+        const sides = p.poly.map(([x,z],i)=>{
+          const [x2,z2]=p.poly[(i+1)%p.poly.length];
+          const cx=(x+x2)/2, cz=(z+z2)/2;
+          return {cx,cz,angle:-Math.atan2(z2-z,x2-x),dist:Math.min(...ends.map(([a,b])=>Math.hypot(cx-a,cz-b)))};
+        });
+        const side=sides.sort((a,b)=>a.dist-b.dist)[0];
+        const door=new THREE.Group();
+        door.position.set(side.cx,0,side.cz);
+        door.rotation.y=side.angle;
+        for(const [x,y,w,h,d,color] of [[0,1.42,2.4,2.55,.36,"#f5fafb"],[-.52,1.3,.96,2.24,.4,"#13526a"],[.52,1.3,.96,2.24,.4,"#13526a"],[0,2.75,2.9,.18,1.4,"#118ca1"]]){
+          const part=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));
+          part.position.set(x,y,0);
+          part.userData.ids=p.ids;
+          door.add(part);
+        }
+        group.add(door);
+      }
       this.buildingGroup.add(group);
       const visual = { placed: p, mesh: group, wall, roof, trim, edges };
       this.visuals.push(visual);
@@ -589,6 +625,7 @@ export class CampusScene {
     this.home.camera.set(center.x - size * 0.42, size * 0.90, center.z + size * 0.99);
     this.paintSelection();
     this.dirty = true;
+    void loadCampusModels(this, orientedBox, roads);
     return placed;
   }
 
@@ -603,7 +640,8 @@ export class CampusScene {
       const [x,z]=parking ? polygonCentroid(v.placed.poly) : [v.placed.anchor.x,v.placed.anchor.z];
       const distance=parking ? Math.max(66,80/this.camera.aspect) : this.opts.externalGestures ? 130 : 280;
       this.flyTo(new THREE.Vector3(x,0,z), distance,570);
-      if(parking) this.tween.camTo.copy(this.tween.to).add(new THREE.Vector3(-.76,.55,-.35).multiplyScalar(distance));
+      if(parking?.outdoor) this.tween.camTo.copy(this.tween.to).add(new THREE.Vector3(-.34,.88,.32).multiplyScalar(distance));
+      else if(parking) this.tween.camTo.copy(this.tween.to).add(new THREE.Vector3(-.76,.55,-.35).multiplyScalar(distance));
     }
   }
 
@@ -628,6 +666,7 @@ export class CampusScene {
       const dim = !!sel && !active && isCampus;
       const base = this.colorsFor(v.placed);
       const glow = new THREE.Color(v.placed.accent ?? "#1a73e8");
+      if (v.detailModel) { paintDetailedModel(v, active, dim, glow, this.palette === DARK_PALETTE ? new THREE.Color(this.palette.sky) : null); continue; }
       for (const [mat, color] of [
         [v.wall, base.wall],
         [v.roof, base.roof],
@@ -733,11 +772,13 @@ export class CampusScene {
 
   clampTarget() {
     const t = this.controls.target;
+    const nearShrine = this.landmark && Math.hypot(t.x-this.landmark.position.x,t.z-this.landmark.position.z)<6;
+    this.controls.minDistance = nearShrine ? 7 : 45;
     const c = t
       .clone()
       .clamp(
         new THREE.Vector3(this.bounds.min.x, 0, this.bounds.min.z),
-        new THREE.Vector3(this.bounds.max.x, 0, this.bounds.max.z)
+        new THREE.Vector3(this.bounds.max.x, nearShrine ? 3.5 : 0, this.bounds.max.z)
       );
     if (!c.equals(t)) {
       const delta = c.clone().sub(t);
@@ -897,6 +938,18 @@ export class CampusScene {
       this.visuals.filter(v => v.placed.ids.length).map(v => v.mesh),
       true
     );
+    if (this.landmark) {
+      const hit = ray.intersectObject(this.landmark, true)[0];
+      if (hit && (!hits.length || hit.distance < hits[0].distance)) {
+        const target = this.landmark.position.clone();
+        target.y = 2.78;
+        const distance = Math.max(9.6, 8 / this.camera.aspect);
+        const front = new THREE.Vector3(0,.36,.933).applyQuaternion(this.landmark.quaternion);
+        this.flyTo(target, distance, 750);
+        this.tween.camTo.copy(target).addScaledVector(front, distance);
+        return;
+      }
+    }
     for (const h of hits) {
       if (h.object.isLineSegments) continue;
       const ids = h.object.userData.ids;

@@ -1044,6 +1044,20 @@ dialog .row button {
   border-bottom: 1px solid var(--line);
   border-radius: 10px;
 }
+.floor-dept {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  padding: .65em .2em;
+  border-bottom: 1px solid var(--line);
+  font-size: .92em;
+  font-weight: 600;
+}
+.floor-dept small {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--teal);
+}
 .place-logo {
   width: 2.85em;
   height: 2.85em;
@@ -1053,6 +1067,18 @@ dialog .row button {
   border-radius: 50%;
   padding: 2px;
   box-shadow: 0 1px 5px #0b405322;
+}
+.place-emblems {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.place-emblems .place-logo {
+  width: 2.1em;
+  height: 2.1em;
+}
+.place-emblems img + img {
+  margin-left: -.38em;
 }
 .place small {
   font-weight: 500;
@@ -1186,6 +1212,40 @@ summary {
   white-space: nowrap;
   border-radius: 10px;
   padding: 4px 10px;
+}
+.pin.dept-pin {
+  width: 76px;
+}
+.pin.dept-pin::before {
+  content: "";
+  position: absolute;
+  top: 96%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: var(--lift, 0px);
+  background: white;
+  box-shadow: 0 0 2px #123a52;
+}
+.pin.dept-pin b.has-logo {
+  width: 65px;
+  height: 34px;
+  border-radius: 20px;
+  transform: translateY(-2px);
+}
+.pin.dept-pin b::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  border: 7px solid transparent;
+  border-top: 9px solid var(--pin);
+}
+.pin.dept-pin i {
+  display: flex;
+  gap: 3px;
+  transform: none;
+}
+.pin.dept-pin em {
+  transform: none;
 }
 .pin.marked {
   z-index: 1;

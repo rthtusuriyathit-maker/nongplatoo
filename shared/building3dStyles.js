@@ -65,6 +65,28 @@ export const BUILDING_3D_STYLES = {
   "student-development": { wall: "#eeeeea", roof: "#6f9c9c", trim: "#b9c0c6", roofType: "flat" },
 };
 
+// sRGB swatches from the campus-v2 GLB roof materials for 2D and fallback meshes.
+const modelRoofs = new Map(Object.entries({
+  "activity-building": "#b5bbba",
+  "building-10": "#354758",
+  "electrical-construction": "#757d82",
+  "construction-workshop": "#757d82",
+  "building-85": "#7c8588",
+  commerce: "#777d81",
+  "electronics-it": "#b9bec0",
+  "food-nutrition": "#777575",
+  "general-subjects": "#536d9a",
+  "home-economics": "#686c70",
+  "ict-building": "#1c5575",
+  "ivec-central-5": "#8d4942",
+  "machine-shop": "#aab5bd",
+  "mech-auto": "#aab2b6",
+  "personnel-registration": "#477c7c",
+}));
+
 export function building3dStyle(id) {
-  return (id && BUILDING_3D_STYLES[id]) || DEFAULT_3D_STYLE;
+  if (["wc-cafe","wc-ict","wc-food"].includes(id))
+    return {wall:"#f1f7f6",roof:"#77a5ae",trim:"#166c80",roofType:"flat",height:3.3};
+  const style = (id && BUILDING_3D_STYLES[id]) || DEFAULT_3D_STYLE;
+  return modelRoofs.has(id) ? { ...style, roof: modelRoofs.get(id) } : style;
 }
