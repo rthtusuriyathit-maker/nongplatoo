@@ -1,0 +1,982 @@
+/*
+ * Styles for the plain-JS pages that the Figma CSS (platoo-ui.css + platoo-extra.css)
+ * doesn't cover: the map's own controls, the turn banner, the route panel, QR boxes
+ * and small helpers. (In the React version these were Tailwind classes.)
+ */
+
+[hidden] { display: none !important; }
+.platoo-ui .loading { padding: 40px; text-align: center; color: var(--muted); }
+.platoo-ui .spin { animation: platoo-spin 0.9s linear infinite; }
+@keyframes platoo-spin { to { transform: rotate(360deg); } }
+
+/* ---------------- map */
+.platoo-ui .campus-map { position: absolute; inset: 0; }
+.platoo-ui .campus-map-canvas { position: absolute; inset: 0; }
+.platoo-ui .map-surface { position: absolute; inset: 0; }
+.platoo-ui .me-dot { display: block; width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(26,115,232,.35), 0 2px 6px rgba(0,0,0,.3); }
+.leaflet-tooltip.me-label { padding: 3px 10px; color: #fff; background: #1a73e8; border: 0; border-radius: 99px; font: 800 11px 'IBM Plex Sans Thai', sans-serif; box-shadow: 0 4px 10px rgba(26,115,232,.35); }
+.leaflet-tooltip.me-label::before { display: none; }
+.platoo-ui .map-locate { position: absolute; right: 10px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.platoo-ui .map-locate-button { pointer-events: auto; width: 34px; height: 34px; display: grid; place-items: center; color: #1a73e8; background: #fff; border: 2px solid rgba(0,0,0,.2); border-radius: 4px; }
+.platoo-ui .map-locate-button svg { width: 17px; }
+.platoo-ui .map-locate-note { max-width: 220px; padding: 6px 10px; color: var(--ink); background: rgba(255,255,255,.95); border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 1.4; text-align: right; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.platoo-ui .map-outside { position: absolute; left: 50%; bottom: 56px; z-index: 1000; max-width: calc(100% - 24px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 14px; color: var(--ink); background: rgba(255,255,255,.96); border-radius: 99px; font-size: 12px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.15); pointer-events: none; }
+.platoo-ui .map-outside > span { display: inline-block; color: #1a73e8; }
+
+/* ---------------- big "next turn" banner over the map */
+.platoo-ui .nav-banner { position: absolute; left: 12px; right: 56px; top: 12px; z-index: 1001; display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; background: #1a73e8; border-radius: 16px; box-shadow: 0 10px 30px rgba(26,115,232,.35); pointer-events: none; }
+.platoo-ui .nav-banner > svg { width: 32px; height: 32px; flex: 0 0 auto; }
+.platoo-ui .nav-banner > div { min-width: 0; display: flex; flex-direction: column; }
+.platoo-ui .nav-banner strong { font-size: 18px; line-height: 1.2; }
+.platoo-ui .nav-banner span { font-size: 14px; font-weight: 700; line-height: 1.4; }
+
+/* ---------------- route panel (inside the building card) */
+.platoo-ui .route-panel { color: var(--ink); }
+.platoo-ui .route-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.platoo-ui .route-head > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.platoo-ui .route-head small { color: #1a73e8; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.platoo-ui .route-head strong { font-size: 15px; }
+.platoo-ui .route-head span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.platoo-ui .route-close { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; color: var(--ink); background: var(--soft); border: 0; border-radius: 50%; }
+.platoo-ui .route-close svg { width: 16px; }
+.platoo-ui .route-message { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.platoo-ui .route-message svg { width: 16px; }
+.platoo-ui .route-message.error { color: #c46242; }
+.platoo-ui .route-retry, .platoo-ui .route-start, .platoo-ui .route-stop { height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; color: #fff; border: 0; border-radius: 12px; font-size: 14px; font-weight: 800; }
+.platoo-ui .route-retry { margin-top: 8px; background: var(--navy); }
+.platoo-ui .route-start { flex: 1; background: #1a73e8; }
+.platoo-ui .route-stop { flex: 1; background: #c46242; }
+.platoo-ui .route-retry svg, .platoo-ui .route-start svg, .platoo-ui .route-stop svg { width: 16px; }
+.platoo-ui .route-offcampus { margin-top: 10px; padding: 8px 12px; color: #8a6412; background: #fff6e5; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.6; }
+.platoo-ui .route-qr { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 12px; background: #e8f0fe; border-radius: 16px; }
+.platoo-ui .route-qr strong { display: block; color: #1a4fa8; font-size: 14px; }
+.platoo-ui .route-qr span { color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.6; }
+.platoo-ui .route-controls { display: flex; gap: 8px; margin-top: 10px; }
+.platoo-ui .route-voice { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.platoo-ui .route-voice svg { width: 18px; }
+.platoo-ui .route-steps { max-height: 300px; margin: 10px 0 0; padding: 0 4px 0 0; overflow-y: auto; list-style: none; display: grid; gap: 2px; }
+.platoo-ui .route-steps li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; }
+.platoo-ui .route-steps li.active { background: #e8f0fe; }
+.platoo-ui .route-steps li.done { opacity: .45; }
+.platoo-ui .step-icon { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; color: #1a73e8; background: #e8f0fe; border-radius: 50%; }
+.platoo-ui .step-icon.arrive { color: #fff; background: #e8563f; }
+.platoo-ui .step-icon svg { width: 16px; }
+.platoo-ui .step-text { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.platoo-ui .step-dist { flex: 0 0 auto; color: var(--muted); font-size: 12px; font-weight: 800; }
+[data-theme='dark'].platoo-ui .route-qr, [data-theme='dark'].platoo-ui .route-steps li.active, [data-theme='dark'].platoo-ui .step-icon { background: #173a55; }
+
+/* ---------------- QR boxes */
+.platoo-ui .qr { aspect-ratio: 1; flex: 0 0 auto; padding: 4px; background: #fff; border-radius: 12px; }
+.platoo-ui .qr svg { display: block; width: 100%; height: 100%; }
+.platoo-ui .route-qr .qr { width: 128px; }
+.platoo-ui .qr-small { width: 80px; }
+.platoo-ui .qr-medium { width: 112px; }
+
+/* ---------------- toast */
+.platoo-ui .platoo-toast { position: fixed; left: 50%; bottom: 96px; z-index: 3000; max-width: calc(100% - 32px); padding: 12px 18px; color: #fff; background: rgba(9,30,45,.92); border-radius: 14px; font-size: 14px; font-weight: 700; text-align: center; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.platoo-ui .platoo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------- chat panel (js/chat.js) — layout comes from platoo-extra.css (.platoo-chat …) */
+.platoo-chat { display: contents; }
+.platoo-chat .voice-orb .orb-ring { position: absolute; inset: 0; border-radius: 50%; opacity: .25; animation: platoo-ping 1.2s cubic-bezier(0, 0, .2, 1) infinite; }
+.platoo-chat .voice-orb .orb-ring.inner { inset: 6px; opacity: .3; animation: none; }
+.platoo-chat .voice-orb .orb-ring.listening { background: #e97967; }
+.platoo-chat .voice-orb .orb-ring.speaking { background: #21a7a0; }
+@keyframes platoo-ping { 75%, 100% { transform: scale(1.5); opacity: 0; } }
+.platoo-chat .voice-orb > button svg { width: 28px; height: 28px; }
+.platoo-chat .speaking-bars { height: 28px; display: flex; align-items: flex-end; gap: 4px; }
+.platoo-chat .speaking-bars i { width: 6px; height: 100%; background: #fff; border-radius: 99px; animation: platoo-eq .9s ease-in-out infinite; }
+.platoo-chat .speaking-bars i:nth-child(2) { animation-delay: .15s; }
+.platoo-chat .speaking-bars i:nth-child(3) { animation-delay: .3s; }
+.platoo-chat .speaking-bars i:nth-child(4) { animation-delay: .45s; }
+@keyframes platoo-eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.platoo-chat .voice-stop svg, .platoo-chat .listen-again svg, .platoo-chat .try-voice svg { width: 12px; height: 12px; }
+.platoo-chat .suggestions svg { width: 13px; height: 13px; }
+.platoo-chat .said-by-voice { width: 12px; height: 12px; vertical-align: -1px; opacity: .75; }
+.platoo-chat .message ul, .platoo-chat .message ol { margin: 4px 0; padding-left: 20px; }
+.platoo-chat .message a { color: inherit; text-decoration: underline; }
+.platoo-chat .message code { padding: 1px 5px; background: rgba(0,0,0,.06); border-radius: 5px; }
+.platoo-chat .mic-help { margin-top: 4px; }
+.platoo-chat .mic-help > button { border: 0; background: none; color: #1f9e99; font-size: 12px; font-weight: 800; text-decoration: underline; }
+.platoo-chat .mic-help ol { margin: 6px 0 0; padding: 8px 12px 8px 26px; color: var(--ink); background: var(--soft); border-radius: 12px; font-size: 12px; font-weight: 600; line-height: 1.6; text-align: left; }
+.platoo-chat .mic-help .mic-help-note { list-style: none; margin-left: -14px; padding-top: 4px; color: var(--muted); font-size: 11px; }
+.platoo-chat .chat-warning .underline { text-decoration: underline; }
+
+/* ---------------- 2D / 3D switch (position from platoo-extra.css .map-mode-slot) */
+.platoo-ui .map-mode { display: flex; padding: 4px; background: rgba(255,255,255,.95); border-radius: 99px; box-shadow: 0 6px 16px rgba(8,44,74,.18); }
+.platoo-ui .map-mode button { min-height: 40px; padding: 0 16px; color: #287c78; background: none; border: 0; border-radius: 99px; font-size: 12px; font-weight: 800; }
+.platoo-ui .map-mode button[aria-pressed="true"] { color: #fff; background: var(--navy); }
+[data-theme='dark'].platoo-ui .map-mode button[aria-pressed="true"] { color: #08253b; }
+
+/* ---------------- 3D map (js/map3d.js) */
+.platoo-ui .campus-map3d { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.platoo-ui .map3d-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+.platoo-ui .map3d-labels { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.platoo-ui .map3d-label { position: absolute; left: 0; top: 0; cursor: pointer; user-select: none; pointer-events: auto; transform-origin: 50% 100%; will-change: transform; }
+.platoo-ui .map3d-user { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.platoo-ui .map3d-user span { white-space: nowrap; padding: 4px 10px; color: #fff; background: #1a73e8; border-radius: 99px; font-size: 11px; font-weight: 800; box-shadow: 0 4px 10px rgba(26,115,232,.35); }
+.platoo-ui .map3d-controls { position: absolute; right: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+.platoo-ui .map3d-controls button { width: 44px; height: 44px; display: grid; place-items: center; color: #082c4a; background: rgba(255,255,255,.95); border: 0; border-radius: 16px; font-size: 22px; font-weight: 700; line-height: 1; box-shadow: 0 6px 16px rgba(8,44,74,.18); }
+.platoo-ui .map3d-controls button:active { transform: scale(.95); }
+.platoo-ui .map3d-controls svg { width: 20px; height: 20px; }
+.platoo-ui .map3d-needle { position: relative; display: grid; place-items: center; transition: transform 75ms; }
+.platoo-ui .map3d-needle svg { width: 22px; height: 22px; }
+.platoo-ui .map3d-needle b { position: absolute; top: -11px; color: #e8563f; font-size: 9px; font-weight: 900; }
+.platoo-ui .map3d-credit { position: absolute; right: 8px; bottom: 4px; z-index: 1000; padding: 0 6px; color: #36566d; background: rgba(255,255,255,.7); border-radius: 4px; font-size: 9px; font-weight: 600; pointer-events: none; }
+.platoo-ui .map3d-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #287c78; font-size: 13px; font-weight: 800; }
+/* The design's pin labels sit inside the 3D label boxes too. */
+.platoo-ui .map3d-label .leaflet-pin { transform: none; }
+
+/* ---------------- map page fits the screen (desktop / kiosk)
+ * The design sized the map as 100vh − 182px but forgot the page's bottom padding, so the page
+ * was a little taller than the screen. Instead: the page is exactly the screen below the header
+ * (78px) and the map takes whatever height is left after the heading. */
+@media (min-width: 641px) {
+  .platoo-ui .map-page { height: calc(100dvh - 78px); min-height: 0; display: flex; flex-direction: column; padding-bottom: 16px; }
+  .platoo-ui .map-page .map-layout { flex: 1; height: auto; min-height: 420px; }
+}
+
+/* ---------------- bigger text and controls on large screens (kiosk / laptop)
+ * The design's text is 9–12px in many places — too small to read standing at a kiosk.
+ * Phones (≤ 640px) keep the design's own sizes. */
+@media (min-width: 1024px) {
+  /* header */
+  .platoo-ui .app-header { height: 88px; }
+  .platoo-ui .header-platoo { height: 66px; }
+  .platoo-ui .header-brand-text { font-size: 24px; }
+  .platoo-ui .desktop-nav button { font-size: 18px; }
+  .platoo-ui .online-status { padding: 9px 14px; font-size: 15px; }
+  .platoo-ui .icon-button { width: 46px; height: 46px; }
+  .platoo-ui .icon-button svg { width: 22px; }
+  .platoo-ui .install-button { padding: 13px 18px; font-size: 16px; }
+  .platoo-ui .install-button svg { width: 18px; }
+
+  /* kiosk home */
+  .platoo-ui .assistant-label { min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .platoo-ui .kiosk-greeting { width: min(420px, 100%); padding: 22px 26px; }
+  .platoo-ui .kiosk-greeting strong { font-size: 22px; }
+  .platoo-ui .kiosk-greeting span { font-size: 16px; }
+  .platoo-ui .kiosk-mic { width: 76px; height: 76px; }
+  .platoo-ui .kiosk-mic svg { width: 32px; }
+  .platoo-ui .kiosk-stats strong { font-size: 34px; }
+  .platoo-ui .kiosk-stats span { font-size: 15px; }
+  .platoo-ui .kiosk-menu-heading > span { font-size: 15px; letter-spacing: 2px; }
+  .platoo-ui .kiosk-menu-heading h1 { font-size: clamp(36px, 3.4vw, 52px); }
+  .platoo-ui .kiosk-card-icon { width: 72px; height: 72px; }
+  .platoo-ui .kiosk-card-icon svg { width: 34px; }
+  .platoo-ui .kiosk-card-copy strong { font-size: clamp(26px, 2.2vw, 34px); }
+  .platoo-ui .kiosk-card-copy small { font-size: clamp(16px, 1.25vw, 20px); }
+  .platoo-ui .button-mascot { height: 140px; }
+  .platoo-ui .kiosk-menu-card:has(.button-mascot) { padding-right: 120px; }
+  .platoo-ui .kiosk-map-button { font-size: 19px; }
+  .platoo-ui .kiosk-map-button svg { width: 22px; }
+  .platoo-ui .floating-ai { width: 230px; height: 72px; padding-left: 82px; }
+  .platoo-ui .floating-ai-copy strong { font-size: 17px; }
+  .platoo-ui .floating-ai-copy small { font-size: 13px; }
+  .platoo-ui .floating-platoo { height: 92px; }
+
+  /* map screen */
+  .platoo-ui .map-page-heading h1 { font-size: 36px; }
+  .platoo-ui .map-page-heading p, .platoo-ui .map-kicker { font-size: 15px; }
+  .platoo-ui .locate-button { height: 48px; font-size: 16px; }
+  .platoo-ui .panel-heading strong { font-size: 19px; }
+  .platoo-ui .panel-heading small, .platoo-ui .place-list > p { font-size: 14px; }
+  .platoo-ui .search-box { height: 52px; }
+  .platoo-ui .search-box input { font-size: 17px; }
+  .platoo-ui .filters button { min-height: 42px; padding: 8px 14px; font-size: 15px; }
+  .platoo-ui .place-item { padding: 14px 10px; }
+  .platoo-ui .place-number { width: 44px; height: 44px; font-size: 18px; }
+  .platoo-ui .place-item strong { font-size: 17px; }
+  .platoo-ui .place-item small { font-size: 14px; }
+  .platoo-ui .map-guide strong { font-size: 15px; }
+  .platoo-ui .map-guide small { font-size: 13px; }
+  .platoo-ui .building-card { width: min(440px, calc(100% - 30px)); padding: 24px; }
+  .platoo-ui .building-card h2 { font-size: 24px; }
+  .platoo-ui .building-category { font-size: 13px; }
+  .platoo-ui .building-card > p, .platoo-ui .building-meta { font-size: 16px; }
+  .platoo-ui .room-chips span { font-size: 14px; padding: 5px 10px; }
+  .platoo-ui .card-actions .route-button { height: 54px; font-size: 18px; }
+  .platoo-ui .card-icon-button { width: 54px; height: 54px; }
+  .platoo-ui .card-qr p { font-size: 14px; }
+  .platoo-ui .card-qr strong { font-size: 16px; }
+  .platoo-ui .leaflet-pin > b { width: 44px; height: 44px; font-size: 15px; }
+  .platoo-ui .leaflet-pin > small { font-size: 13px; }
+  .platoo-ui .nav-banner strong { font-size: 24px; }
+  .platoo-ui .nav-banner span { font-size: 18px; }
+  .platoo-ui .route-head strong { font-size: 19px; }
+  .platoo-ui .route-head span, .platoo-ui .route-message { font-size: 15px; }
+  .platoo-ui .step-text { font-size: 16px; }
+  .platoo-ui .step-dist { font-size: 15px; }
+  .platoo-ui .map-mode button { min-height: 46px; padding: 0 20px; font-size: 16px; }
+
+  /* news + departments */
+  .platoo-ui .page-title h1 { font-size: 36px; }
+  .platoo-ui .page-title > div > span { font-size: 14px; }
+  .platoo-ui .page-intro { font-size: 17px; }
+  .platoo-ui .featured-news h2 { font-size: 36px; }
+  .platoo-ui .featured-news p { font-size: 17px; }
+  .platoo-ui .news-pill { font-size: 14px; padding: 6px 12px; }
+  .platoo-ui .news-card .tag { font-size: 13px; }
+  .platoo-ui .news-card h3 { font-size: 19px; }
+  .platoo-ui .news-card p { font-size: 15px; }
+  .platoo-ui .date-block { width: 62px; height: 70px; }
+  .platoo-ui .date-block strong { font-size: 24px; }
+  .platoo-ui .news-more { font-size: 17px; }
+  .platoo-ui .department-card > strong { font-size: 21px; }
+  .platoo-ui .department-card > small, .platoo-ui .dept-link { font-size: 15px; }
+  .platoo-ui .dept-code { font-size: 13px; }
+  .platoo-ui .department-icon { width: 60px; height: 60px; }
+  .platoo-ui .dept-detail h2 { font-size: 28px; }
+  .platoo-ui .dept-detail > p { font-size: 17px; }
+
+  /* chat panel */
+  .platoo-chat .assistant { width: min(520px, 100%); }
+  .platoo-chat .assistant-header strong { font-size: 20px; }
+  .platoo-chat .assistant-header small { font-size: 14px; }
+  .platoo-chat .message { font-size: 17px; }
+  .platoo-chat .voice-copy strong { font-size: 18px; }
+  .platoo-chat .voice-copy small { font-size: 14px; }
+  .platoo-chat .suggestions button { font-size: 15px; padding: 9px 14px; }
+  .platoo-chat .assistant-map-action { min-height: 52px; font-size: 17px; }
+  .platoo-chat .chat-input input { height: 52px; font-size: 17px; }
+  .platoo-chat .chat-input button { width: 48px; height: 48px; }
+
+  /* kiosk idle screen */
+  .platoo-ui .attract .attract-qr span { font-size: 16px; max-width: 300px; }
+}
+/* The map page and home size themselves from the header height. */
+@media (min-width: 1024px) {
+  .platoo-ui .kiosk-home { min-height: calc(100vh - 120px); }
+  .platoo-ui .map-page { height: calc(100dvh - 88px); }
+}
+@media (min-width: 1024px) and (min-height: 820px) {
+  /* Bigger น้องปลาทู in the home card (there's room for it). */
+  .platoo-ui .kiosk-mascot-wrap { --circle: 400px; width: 100%; height: 470px; margin: 4px auto 0; }
+  .platoo-ui .platoo-main-image { height: 460px; }
+}
+/* น้องปลาทู centred in its circle; the mic sits on the circle's lower-right edge, not off to the side. */
+@media (min-width: 1024px) {
+  .platoo-ui .kiosk-mascot-wrap::before { width: var(--circle, 215px); height: var(--circle, 215px); top: 50%; }
+  .platoo-ui .kiosk-mic { right: auto; left: calc(50% + var(--circle, 215px) * 0.32); bottom: calc(50% - var(--circle, 215px) * 0.5); }
+}
+/* Short laptop screens (≈768px tall): still bigger than the design, but tighter so the home fits. */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .platoo-ui .app-header { height: 76px; }
+  .platoo-ui .header-platoo { height: 56px; }
+  .platoo-ui .header-brand-text { font-size: 21px; }
+  .platoo-ui .kiosk-home { min-height: calc(100vh - 104px); padding-top: 14px; padding-bottom: 14px; }
+  .platoo-ui .map-page { height: calc(100dvh - 76px); }
+  .platoo-ui .kiosk-assistant, .platoo-ui .kiosk-menu { min-height: 0; }
+  .platoo-ui .kiosk-assistant { padding: 20px 24px; }
+  .platoo-ui .kiosk-menu { padding-top: 22px; padding-bottom: 18px; }
+  .platoo-ui .kiosk-mascot-wrap { --circle: clamp(230px, calc(100vh - 520px), 400px); width: 100%; height: clamp(250px, calc(100vh - 450px), 470px); }
+  .platoo-ui .platoo-main-image { height: clamp(245px, calc(100vh - 460px), 460px); }
+  .platoo-ui .kiosk-greeting { padding: 14px 20px; }
+  .platoo-ui .kiosk-greeting strong { font-size: 19px; }
+  .platoo-ui .kiosk-greeting span { font-size: 14px; }
+  .platoo-ui .kiosk-stats div { padding-top: 10px; padding-bottom: 10px; }
+  .platoo-ui .kiosk-stats strong { font-size: 28px; }
+  .platoo-ui .kiosk-menu-heading h1 { font-size: 34px; }
+  .platoo-ui .kiosk-menu-grid { margin-top: 14px; gap: 12px; }
+  .platoo-ui .kiosk-menu-card { min-height: 0; padding-top: 16px; padding-bottom: 16px; }
+  .platoo-ui .kiosk-card-icon { width: 60px; height: 60px; }
+  .platoo-ui .kiosk-card-copy strong { font-size: 24px; }
+  .platoo-ui .kiosk-card-copy small { font-size: 15px; }
+  .platoo-ui .button-mascot { height: 112px; }
+  .platoo-ui .kiosk-map-button { min-height: 50px; margin-top: 12px; }
+}
+/* Medium-wide screens (laptops): keep each menu title on one line next to the mascot. */
+@media (min-width: 1024px) and (max-width: 1500px) {
+  .platoo-ui .kiosk-menu-card:has(.button-mascot) { padding-right: 96px; }
+  .platoo-ui .kiosk-card-copy strong { font-size: 23px; white-space: nowrap; }
+  .platoo-ui .kiosk-card-copy small { font-size: 15px; }
+  .platoo-ui .button-mascot { height: 104px; }
+  .platoo-ui .kiosk-card-icon { width: 56px; height: 56px; }
+  .platoo-ui .kiosk-card-icon svg { width: 28px; }
+}
+
+/* Mid-size screens (641–900px) had neither the top menu nor the phone tab bar — keep the top menu. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .platoo-ui .desktop-nav { display: flex; gap: 16px; }
+  .platoo-ui .desktop-nav button { font-size: 15px; }
+  .platoo-ui .online-status { display: none; }
+  .platoo-ui .install-button span { display: none; }
+}
+/* The floating "ask" button stays out of the way of an open building card or route. */
+.platoo-ui:has(.building-card) .floating-ai { display: none; }
+/* Route error: retry + "from the gate" side by side. */
+.platoo-ui .route-error-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.platoo-ui .route-retry.alt { background: var(--surface); color: var(--blue); border: 1px solid var(--border); }
+.platoo-ui .card-icon-button.maps-link { width: auto; padding: 0 14px; gap: 6px; font-weight: 600; font-size: 14px; }
+/* Phones: the circle behind น้องปลาทู fits its 145px space instead of covering the label above. */
+@media (max-width: 640px) {
+  .platoo-ui .kiosk-mascot-wrap::before { width: 146px; height: 146px; top: 56%; }
+}
+/* Kiosk news: stories are buttons that open a QR dialog. */
+.platoo-ui button.featured-news, .platoo-ui button.news-card { width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.platoo-ui .news-detail h2 { margin: 10px 0 6px; }
+.platoo-ui .news-detail .card-qr { margin-top: 16px; }
+.platoo-ui .news-more-qr { max-width: 460px; margin: 22px auto 0; }
+
+/* ---------------------------------------------------------------- departments page (redesign) */
+.platoo-ui .dept-quiz-cta { width: 100%; display: flex; align-items: center; gap: 16px; margin: 4px 0 18px; padding: 14px 22px 14px 14px; color: white; text-align: left; font: inherit; background: linear-gradient(135deg, #0b4f72, #138b8f); border: 0; border-radius: 20px; box-shadow: 0 12px 30px rgba(8,70,96,.22); cursor: pointer; transition: transform .16s; }
+.platoo-ui .dept-quiz-cta:hover { transform: translateY(-2px); }
+.platoo-ui .dept-quiz-cta img { height: 74px; margin: -18px 0 -10px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.2)); }
+.platoo-ui .dept-quiz-cta span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.platoo-ui .dept-quiz-cta strong { font-size: 18px; }
+.platoo-ui .dept-quiz-cta small { color: #cdeef0; font-size: 13px; }
+.platoo-ui .dept-quiz-cta svg { width: 22px; }
+/* Game look for the program quiz banner. */
+.platoo-ui .dept-quiz-cta { position: relative; overflow: hidden; min-height: 112px; background: linear-gradient(120deg, #4b2a9a 0%, #1b6fb0 55%, #13a39a 100%); box-shadow: 0 14px 34px rgba(60,40,140,.28); }
+.platoo-ui .dept-quiz-cta:hover { transform: translateY(-3px) scale(1.005); box-shadow: 0 18px 40px rgba(60,40,140,.34); }
+.platoo-ui .dept-quiz-cta img { position: relative; z-index: 1; height: 96px; margin: -10px 0 -14px; animation: quiz-bob 2.4s ease-in-out infinite; }
+.platoo-ui .quiz-cta-text { position: relative; z-index: 1; }
+.platoo-ui .quiz-cta-text em { align-self: flex-start; padding: 3px 10px; margin-bottom: 4px; color: #3a2470; font-size: 12px; font-style: normal; font-weight: 800; background: #ffd34d; border-radius: 999px; }
+.platoo-ui .dept-quiz-cta .quiz-cta-play { display: inline-block; position: relative; z-index: 1; flex: none; padding: 11px 20px; color: #3a2470; font-size: 16px; font-weight: 800; background: #ffd34d; border-radius: 999px; box-shadow: 0 6px 0 #d9a915, 0 10px 18px rgba(0,0,0,.18); animation: quiz-pulse 1.8s ease-in-out infinite; }
+.platoo-ui .dept-quiz-cta .quiz-cta-icons { display: block; position: absolute; inset: 0; pointer-events: none; }
+.platoo-ui .quiz-cta-icons i { position: absolute; font-size: 26px; font-style: normal; opacity: .22; animation: quiz-float 6s ease-in-out infinite; }
+.platoo-ui .quiz-cta-icons i:nth-child(1) { left: 34%; top: 8%; }
+.platoo-ui .quiz-cta-icons i:nth-child(2) { left: 52%; top: 58%; animation-delay: -1.2s; }
+.platoo-ui .quiz-cta-icons i:nth-child(3) { left: 68%; top: 10%; animation-delay: -2.4s; }
+.platoo-ui .quiz-cta-icons i:nth-child(4) { left: 80%; top: 55%; animation-delay: -3.6s; }
+.platoo-ui .quiz-cta-icons i:nth-child(5) { left: 44%; top: 30%; animation-delay: -4.8s; }
+@keyframes quiz-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+@keyframes quiz-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes quiz-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .platoo-ui .dept-quiz-cta img, .platoo-ui .quiz-cta-play, .platoo-ui .quiz-cta-icons i { animation: none; } }
+@media (max-width: 600px) {
+  .platoo-ui .dept-quiz-cta { flex-wrap: wrap; padding: 14px 16px; }
+  .platoo-ui .dept-quiz-cta img { height: 72px; }
+  .platoo-ui .quiz-cta-text { flex: 1 1 60%; }
+  .platoo-ui .dept-quiz-cta .quiz-cta-play { flex: 1 1 100%; text-align: center; }
+}
+
+.platoo-ui .dept-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.platoo-ui .dept-filters button { --dept: var(--blue); display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; cursor: pointer; }
+.platoo-ui .dept-filters button b { min-width: 24px; padding: 1px 7px; font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--dept) 12%, transparent); border-radius: 99px; }
+.platoo-ui .dept-filters button.active { color: white; background: var(--dept); border-color: var(--dept); }
+.platoo-ui .dept-filters button.active b { color: white; background: rgba(255,255,255,.22); }
+
+.platoo-ui .department-card { --dept: #3c8f8d; gap: 6px; padding: 20px; border-top: 4px solid var(--dept); }
+.platoo-ui .department-card .department-icon { margin-bottom: 6px; }
+.platoo-ui .dept-emoji { font-size: 26px; line-height: 1; }
+.platoo-ui .department-card > strong { line-height: 1.35; }
+.platoo-ui .dept-summary { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.platoo-ui .dept-careers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.platoo-ui .dept-careers span { padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--dept); background: color-mix(in srgb, var(--dept) 11%, transparent); border-radius: 99px; }
+.platoo-ui .dept-foot { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; }
+.platoo-ui .dept-foot small { color: var(--muted); font-size: 12px; }
+.platoo-ui .dept-foot .dept-link { color: var(--dept); white-space: nowrap; }
+.platoo-ui .dept-group-tag { display: inline-block; margin-top: 10px; padding: 3px 12px; font-size: 12px; font-weight: 700; color: var(--dept); background: color-mix(in srgb, var(--dept) 12%, transparent); border-radius: 99px; }
+
+.platoo-ui .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+@media (min-width: 1024px) {
+  .platoo-ui .dept-quiz-cta strong { font-size: 22px; }
+  .platoo-ui .dept-quiz-cta small { font-size: 16px; }
+  .platoo-ui .dept-summary { font-size: 15px; }
+  .platoo-ui .dept-careers span, .platoo-ui .dept-foot small { font-size: 14px; }
+  .platoo-ui .dept-filters button { min-height: 48px; font-size: 16px; }
+  .platoo-ui .dept-quiz { width: min(680px, calc(100% - 28px)); }
+}
+@media (max-width: 640px) {
+  .platoo-ui .department-grid { grid-template-columns: 1fr; }
+  .platoo-ui .quiz-options { grid-template-columns: 1fr; }
+  .platoo-ui .dept-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .platoo-ui .dept-filters button { flex: none; }
+}
+
+/* ---------------------------------------------------------------- news page (redesign) */
+.platoo-ui .news-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.platoo-ui .news-kind { padding: 3px 10px; font-size: 12px; font-weight: 700; color: var(--kind); background: color-mix(in srgb, var(--kind) 13%, white); border-radius: 99px; }
+.platoo-ui .news-new { padding: 3px 9px; font-size: 11px; font-weight: 800; color: white; background: #e0655b; border-radius: 99px; }
+.platoo-ui .news-filters { margin-top: -4px; }
+
+.platoo-ui .featured-carousel { position: relative; margin-bottom: 20px; }
+.platoo-ui .featured-carousel .featured-slide { display: none; width: 100%; margin: 0; }
+.platoo-ui .featured-carousel .featured-slide.active { display: grid; animation: featured-in .45s ease; }
+@keyframes featured-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.platoo-ui button.featured-news { border: 0; color: white; }
+.platoo-ui .featured-news h2 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 8px; }
+.platoo-ui .featured-news .news-kind { background: rgba(255,255,255,.9); }
+.platoo-ui .featured-news .news-when { opacity: .85; }
+.platoo-ui .featured-dots { position: absolute; left: 28px; bottom: 16px; display: flex; gap: 8px; }
+.platoo-ui .featured-dots button { width: 10px; height: 10px; padding: 0; background: rgba(255,255,255,.45); border: 0; border-radius: 99px; cursor: pointer; transition: width .2s, background .2s; }
+.platoo-ui .featured-dots button.active { width: 28px; background: white; }
+
+.platoo-ui .news-grid-photo { align-items: stretch; }
+.platoo-ui .news-card-photo { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; font: inherit; color: var(--text); }
+.platoo-ui .news-thumb { display: block; height: 150px; background: color-mix(in srgb, var(--blue) 8%, var(--surface)); overflow: hidden; }
+.platoo-ui .news-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.platoo-ui .news-card-photo:hover .news-thumb img { transform: scale(1.04); }
+.platoo-ui .news-thumb .news-thumb-mascot { width: auto; height: 120%; margin: 0 auto; object-fit: contain; }
+.platoo-ui .news-card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; flex: 1; }
+.platoo-ui .news-card-body h3 { margin: 0; font-size: 15px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.platoo-ui .news-card-body .news-when { margin-top: auto; color: var(--muted); font-size: 12px; }
+.platoo-ui .news-detail-photo { width: 100%; max-height: 240px; object-fit: cover; border-radius: 14px; margin-bottom: 12px; }
+@media (min-width: 1024px) {
+  .platoo-ui .news-thumb { height: 180px; }
+  .platoo-ui .news-card-body h3 { font-size: 18px; }
+  .platoo-ui .news-kind { font-size: 14px; }
+  .platoo-ui .news-card-body .news-when { font-size: 14px; }
+}
+@media (max-width: 640px) {
+  .platoo-ui .news-filters { flex-wrap: nowrap; overflow-x: auto; }
+  .platoo-ui .news-thumb { height: 170px; }
+  .platoo-ui .featured-dots { left: 18px; bottom: 12px; }
+}
+/* Featured story: picture on top, description below. */
+.platoo-ui .featured-carousel .featured-slide.active { display: flex; }
+.platoo-ui .featured-slide { flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; overflow: hidden; text-align: left; font: inherit; }
+.platoo-ui .featured-photo { display: block; height: clamp(200px, 32vh, 340px); background: rgba(255,255,255,.08); }
+.platoo-ui .featured-photo img { width: 100%; height: 100%; object-fit: cover; }
+.platoo-ui .featured-photo.no-photo img { object-fit: contain; padding: 16px; }
+.platoo-ui .featured-copy { display: flex; flex-direction: column; gap: 6px; padding: 18px 28px 40px; }
+.platoo-ui .featured-copy h2 { margin: 4px 0 0; }
+.platoo-ui .featured-copy .news-excerpt { margin: 0; color: rgba(255,255,255,.88); font-size: 15px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.platoo-ui .featured-copy .news-when { color: rgba(255,255,255,.75); font-size: 13px; }
+.platoo-ui .news-card-body .news-excerpt { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 1024px) {
+  .platoo-ui .featured-copy .news-excerpt { font-size: 17px; }
+  .platoo-ui .news-card-body .news-excerpt { font-size: 15px; }
+}
+@media (max-width: 640px) {
+  .platoo-ui .featured-copy { padding: 14px 18px 34px; }
+  .platoo-ui .featured-photo { height: 190px; }
+}
+
+/* Department logos (round badges with white edges) */
+.platoo-ui .department-icon:has(img) { background: white !important; padding: 2px; border: 1px solid var(--border); border-radius: 50%; }
+.platoo-ui .department-icon img { object-fit: contain; border-radius: 50%; }
+.platoo-ui .department-card .department-icon:has(img) { width: 68px; height: 68px; }
+.platoo-ui .dept-detail > .department-icon:has(img) { width: 96px; height: 96px; }
+.platoo-ui .building-logo { width: 56px; height: 56px; flex: none; object-fit: contain; background: white; border: 1px solid var(--border); border-radius: 50%; padding: 2px; }
+/* Map pin with a logo: round logo inside the pin, the list number as a small badge. */
+.platoo-ui .leaflet-pin > b.has-logo { width: 50px; height: 50px; position: relative; background: white; border-color: var(--pin); }
+.platoo-ui .leaflet-pin > b.has-logo > i { width: 100%; height: 100%; display: block; }
+.platoo-ui .leaflet-pin > b.has-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.platoo-ui .leaflet-pin > b.has-logo > em { position: absolute; top: -8px; left: -8px; min-width: 20px; height: 20px; display: grid; place-items: center; transform: rotate(45deg); font-style: normal; font-size: 11px; font-weight: 800; color: white; background: var(--pin); border: 2px solid white; border-radius: 99px; }
+@media (min-width: 1024px) {
+  .platoo-ui .leaflet-pin > b.has-logo { width: 58px; height: 58px; }
+  .platoo-ui .department-card .department-icon:has(img) { width: 80px; height: 80px; }
+}
+
+/* Announcements: a short list above the photo stories */
+.platoo-ui .notice-list { margin-bottom: 18px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #d0604a; border-radius: 18px; }
+.platoo-ui .notice-list h2 { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
+.platoo-ui .notice-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 4px; color: var(--text); font: inherit; text-align: left; background: none; border: 0; border-top: 1px solid var(--border); cursor: pointer; }
+.platoo-ui .notice-row:first-of-type { border-top: 0; }
+.platoo-ui .notice-row strong { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.platoo-ui .notice-date { flex: none; min-width: 74px; color: #d0604a; font-size: 12px; font-weight: 700; }
+.platoo-ui .notice-row svg { width: 16px; flex: none; color: var(--muted); }
+@media (min-width: 1024px) { .platoo-ui .notice-list h2 { font-size: 20px; } .platoo-ui .notice-row strong { font-size: 16px; } .platoo-ui .notice-date { font-size: 14px; min-width: 90px; } }
+@media (min-width: 641px) and (max-width: 900px) {
+  .platoo-ui .desktop-nav button { white-space: nowrap; }
+  .platoo-ui .app-header .install-button { width: 46px; min-height: 40px; padding: 0; justify-content: center; font-size: 0; }
+  .platoo-ui .app-header .install-button svg { width: 20px; }
+}
+.platoo-ui .desktop-nav button { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1200px) {
+  .platoo-ui .desktop-nav { gap: 18px; }
+  .platoo-ui .online-status { display: none; }
+  .platoo-ui .app-header .install-button span { display: none; }
+}
+/* Logo pins use the same footprint as numbered pins, so the name label below stays visible. */
+.platoo-ui .leaflet-pin > b.has-logo { width: 40px; height: 40px; border-width: 3px; }
+@media (min-width: 1024px) { .platoo-ui .leaflet-pin > b.has-logo { width: 46px; height: 46px; } }
+/* Icon pins (offices, shared spaces): an emoji in a white pin, the list number as a badge. */
+.platoo-ui .leaflet-pin > b.has-icon { position: relative; background: white; border-color: var(--pin); }
+.platoo-ui .leaflet-pin > b.has-icon > i { font-size: 20px; line-height: 1; }
+.platoo-ui .leaflet-pin > b.has-icon > em { position: absolute; top: -8px; left: -8px; min-width: 20px; height: 20px; display: grid; place-items: center; transform: rotate(45deg); font-style: normal; font-size: 11px; font-weight: 800; color: white; background: var(--pin); border: 2px solid white; border-radius: 99px; }
+@media (min-width: 1024px) { .platoo-ui .leaflet-pin > b.has-icon > i { font-size: 23px; } }
+
+/* Official study levels and programme list */
+.platoo-ui .dept-levels { display: flex; gap: 6px; }
+.platoo-ui .dept-levels span { padding: 2px 9px; font-size: 11px; font-weight: 800; color: white; background: var(--dept); border-radius: 6px; }
+.platoo-ui .dept-programmes { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+.platoo-ui .dept-programmes dt { font-weight: 800; color: var(--blue); }
+.platoo-ui .dept-programmes dd { margin: 0; }
+.platoo-ui .dept-career-group { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.platoo-ui .official-programmes { margin-top: 28px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
+.platoo-ui .official-programmes h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.platoo-ui .official-programmes > p { margin: 4px 0 14px; color: var(--muted); font-size: 13px; }
+.platoo-ui .programme-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.platoo-ui .programme-table h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--blue); }
+.platoo-ui .programme-table ul { margin: 0; padding: 0; list-style: none; }
+.platoo-ui .programme-table li { display: flex; flex-direction: column; padding: 7px 0; border-top: 1px solid var(--border); }
+.platoo-ui .programme-table li strong { font-size: 14px; }
+.platoo-ui .programme-table li small { color: var(--muted); font-size: 12px; }
+@media (min-width: 1024px) {
+  .platoo-ui .dept-levels span { font-size: 13px; }
+  .platoo-ui .official-programmes h2 { font-size: 24px; }
+  .platoo-ui .programme-table li strong { font-size: 16px; }
+  .platoo-ui .programme-table li small { font-size: 14px; }
+}
+@media (max-width: 640px) { .platoo-ui .programme-tables { grid-template-columns: 1fr; } }
+
+/* Department details: easier to read (dark description, clear section headings, coloured careers). */
+.platoo-ui .dept-detail .dept-description { margin: 6px 0 4px; color: var(--text); font-size: 16px; line-height: 1.75; }
+.platoo-ui .dept-detail h3.dept-section { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; font-size: 16px; font-weight: 800; color: var(--text); }
+.platoo-ui .dept-detail h3.dept-section span { font-size: 19px; }
+.platoo-ui .dept-detail .room-chips span { padding: 7px 13px; font-size: 14px; color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); border: 1px solid var(--border); }
+.platoo-ui .dept-detail .career-chips span { color: white; font-weight: 700; background: var(--dept); border-color: var(--dept); }
+.platoo-ui .dept-detail .dept-programmes { gap: 8px 14px; font-size: 15px; }
+.platoo-ui .dept-detail .dept-programmes dt { display: flex; flex-direction: column; line-height: 1.3; }
+.platoo-ui .dept-detail .dept-programmes dt small { color: var(--muted); font-size: 11px; font-weight: 600; }
+.platoo-ui .dept-detail .dept-programmes dd { align-self: center; font-weight: 600; }
+.platoo-ui .dept-detail .dept-career-group { margin-top: 6px; color: var(--muted); font-size: 13px; }
+@media (min-width: 1024px) {
+  .platoo-ui .dept-detail .dept-description { font-size: 19px; }
+  .platoo-ui .dept-detail h3.dept-section { font-size: 19px; }
+  .platoo-ui .dept-detail h3.dept-section span { font-size: 22px; }
+  .platoo-ui .dept-detail .room-chips span { font-size: 16px; }
+  .platoo-ui .dept-detail .dept-programmes { font-size: 17px; }
+  .platoo-ui .dept-detail .dept-programmes dt small { font-size: 13px; }
+  .platoo-ui .dept-detail .dept-career-group { font-size: 15px; }
+}
+.platoo-ui .dept-detail .dept-programmes { grid-template-columns: max-content 1fr; }
+.platoo-ui .dept-detail .dept-programmes dt small { white-space: nowrap; }
+
+/* Route card: compact, and can shrink to one line so the route on the map stays visible. */
+.platoo-ui .route-card { position: absolute; }
+.platoo-ui .route-card .route-collapse { position: absolute; top: 14px; right: 62px; z-index: 2; height: 36px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 700; color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--blue) 25%, transparent); border-radius: 99px; cursor: pointer; }
+.platoo-ui .route-card .route-qr { gap: 12px; padding: 10px 12px; }
+.platoo-ui .route-card .route-qr .qr { width: 96px; height: 96px; flex: none; }
+.platoo-ui .route-card .route-qr .qr svg { width: 100%; height: 100%; }
+.platoo-ui .route-card .route-qr strong { font-size: 14px; }
+.platoo-ui .route-card .route-qr span { font-size: 12px; line-height: 1.5; }
+.platoo-ui .route-card .route-steps li { padding-top: 8px; padding-bottom: 8px; }
+.platoo-ui .route-card.collapsed { max-height: none; overflow: visible; }
+.platoo-ui .route-card.collapsed .route-qr,
+.platoo-ui .route-card.collapsed .route-steps,
+.platoo-ui .route-card.collapsed .route-controls,
+.platoo-ui .route-card.collapsed .route-offcampus { display: none; }
+@media (min-width: 1024px) {
+  .platoo-ui .route-card { width: min(400px, calc(100% - 30px)); }
+  .platoo-ui .route-card .route-collapse { font-size: 15px; height: 40px; }
+  .platoo-ui .route-card .route-qr .qr { width: 110px; height: 110px; }
+  .platoo-ui .route-card .route-qr strong { font-size: 16px; }
+  .platoo-ui .route-card .route-qr span { font-size: 14px; }
+}
+
+/* Speaking: the bars bounce like a sound meter (the keyframes were missing, so they sat still). */
+@keyframes platoo-eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.platoo-chat .speaking-bars i { transform-origin: bottom; }
+.platoo-chat .voice-orb > button.is-speaking { cursor: pointer; }
+.platoo-chat .voice-orb > button.is-speaking::after { content: "หยุด"; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; color: #21a7a0; white-space: nowrap; }
+/* The mascot next to the reply bobs while it is being read aloud. */
+.platoo-chat.is-speaking .message-row.bot:last-child .message-mascot { animation: platoo-talk .5s ease-in-out infinite alternate; }
+@keyframes platoo-talk { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-4px) rotate(3deg); } }
+
+/* Button under a chat reply (open the department quiz, the map, the news…) */
+.platoo-chat .chat-action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 12px 16px; color: white; font: inherit; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #0b4f72, #138b8f); border: 0; border-radius: 14px; box-shadow: 0 8px 18px rgba(8,70,96,.25); cursor: pointer; transition: transform .15s; }
+.platoo-chat .chat-action:hover { transform: translateY(-1px); }
+.platoo-chat .chat-action svg { width: 18px; height: 18px; }
+@media (min-width: 1024px) { .platoo-chat .chat-action { font-size: 17px; padding: 14px 18px; } }
+
+/* Touch: bigger invisible tap areas for small controls (phones / iPad). */
+.platoo-ui .featured-dots { gap: 14px; }
+.platoo-ui .featured-dots button { position: relative; }
+.platoo-ui .featured-dots button::before { content: ''; position: absolute; inset: -14px -6px; }
+.platoo-chat .voice-stop { min-height: 40px; padding-block: 8px; }
+
+/* iPhone / iPad Safari zooms the page in when a box under 16px is tapped — keep inputs at 16px on touch screens. */
+@media (pointer: coarse) {
+  .platoo-ui input, .platoo-ui textarea, .platoo-ui select,
+  .platoo-chat input, .platoo-chat textarea { font-size: 16px !important; }
+}
+/* On phones 100vh includes the hidden address bar; dvh is the visible height. */
+@supports (height: 100dvh) {
+  .platoo-ui .app { min-height: 100dvh; }
+}
+
+/* Pinch on the map zooms the map only: the page itself may scroll here but never pinch-zoom. */
+.platoo-ui #map-canvas { touch-action: pan-x pan-y; }
+.platoo-ui #map-canvas .leaflet-container, .platoo-ui #map-canvas .map3d-canvas, .platoo-ui #map-canvas .map3d-labels { touch-action: none; }
+
+/* Phones and iPads: Thai below 11px is hard to read — lift every small label to 11px. */
+@media (max-width: 1023px) {
+  .platoo-ui .kiosk-assistant .assistant-label,
+  .platoo-ui .kiosk-greeting > span,
+  .platoo-ui .kiosk-stats > div > span,
+  .platoo-ui .kiosk-card-copy small,
+  .platoo-ui .kiosk-menu-heading > span,
+  .platoo-ui .gps-error, .platoo-ui .map-heading-actions > small,
+  .platoo-ui .map-page-heading .map-kicker,
+  .platoo-ui .page-title > div > span,
+  .platoo-ui .panel-heading > div > small,
+  .platoo-ui .map-guide > span > strong,
+  .platoo-ui .map-guide > span > small,
+  .platoo-ui .floating-ai-copy > small,
+  .platoo-ui .map-layout small { font-size: 11px; }
+}
+/* "ดูข่าวทั้งหมด…" link: a comfortable tap height. */
+.platoo-ui .news-more { display: inline-flex; align-items: center; min-height: 40px; padding-block: 8px; }
+/* Phones: a location message ("ไม่ได้รับอนุญาต…") gets its own line under the title instead of squeezing it. */
+@media (max-width: 640px) {
+  .platoo-ui .map-page-heading { height: auto; flex-wrap: wrap; row-gap: 2px; }
+  .platoo-ui .map-heading-actions { display: contents; }
+  .platoo-ui .map-heading-actions > small:not(:empty) { order: 3; flex-basis: 100%; max-width: calc(100% - 84px); text-align: left; line-height: 1.4; } /* 84px: room for the mascot on the right */
+}
+/* The location message beside the map title: never below 11px on any screen. */
+.platoo-ui .map-heading-actions > small { font-size: 11px; }
+/* Phones: the "ถามน้องปลาทู" button shows its words like on the computer (not just a round icon). */
+@media (max-width: 640px) {
+  .platoo-ui .floating-ai { width: auto; height: 54px; right: 12px; bottom: 80px; padding: 0 16px 0 58px; justify-content: flex-start; }
+  .platoo-ui .floating-ai-copy { display: flex; }
+  .platoo-ui .floating-ai-copy strong { font-size: 14px; white-space: nowrap; }
+  .platoo-ui .floating-ai-copy small { font-size: 11px; white-space: nowrap; }
+  .platoo-ui .floating-platoo { height: 64px; left: -8px; bottom: 1px; }
+}
+/* Dark mode: the selected filter button is light blue — dark text on it, not white (was hard to read). */
+.platoo-ui[data-theme='dark'] :is(.dept-filters, .filters, .map-filter-row) button.active,
+.platoo-ui[data-theme='dark'] :is(.dept-filters, .filters, .map-filter-row) button.active * { color: #062033; }
+/* ปวช. / ปวส. badges: a deeper orange so the white text stays readable. */
+.platoo-ui .dept-levels > span { background: #c4621d; }
+/* ป.ตรี badge: a darker colour so the bachelor level stands out. */
+.platoo-ui .dept-levels > span.level-bachelor { background: #6b3fa0; }
+/* Place numbers in the list: white on orange/grey — a soft shadow keeps the digits readable. */
+.platoo-ui .place-number { text-shadow: 0 1px 2px rgba(0, 0, 0, .45); font-weight: 800; }
+/* Phones: room at the end of each page so the last card can scroll above the "ถามน้องปลาทู" button. */
+@media (max-width: 640px) {
+  .platoo-ui .kiosk-home { padding-bottom: 76px; }
+  .platoo-ui .content-page { padding-bottom: 84px; }
+}
+/* Home on iPad (page scrolls): room at the end for the floating button. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .platoo-ui .kiosk-home { padding-bottom: 96px; }
+}
+/* Home on computers / kiosk (fits one screen): the map bar ends before the floating button. */
+@media (min-width: 1024px) {
+  .platoo-ui .kiosk-map-button { margin-right: 190px; padding-right: 18px !important; }
+  /* its own mascot would sit right beside the floating button's mascot — one is enough */
+  .platoo-ui .kiosk-map-button .map-button-mascot { display: none; }
+}
+@media (min-width: 1280px) {
+  .platoo-ui .kiosk-map-button { margin-right: 240px; white-space: nowrap; } /* the floating button is wider here */
+}
+
+/* Phones: the "ถามน้องปลาทู" button is a round icon, so it covers less of the cards, news pictures and
+   the "ดูรายชื่อสถานที่" bar. Its words show for 4 seconds when a page opens (.fab-intro), at the top. */
+@media (max-width: 640px) {
+  .platoo-ui .floating-ai { transition: width .2s ease, padding .2s ease, transform .18s, box-shadow .18s; }
+  .platoo-ui:not(.fab-intro) .floating-ai,
+  .platoo-ui.scrolled .floating-ai,
+  .platoo-ui[data-view='map'] .floating-ai { width: 58px; height: 58px; padding: 0; justify-content: center; }
+  .platoo-ui:not(.fab-intro) .floating-ai-copy,
+  .platoo-ui.scrolled .floating-ai-copy,
+  .platoo-ui[data-view='map'] .floating-ai-copy { display: none; }
+  .platoo-ui:not(.fab-intro) .floating-platoo,
+  .platoo-ui.scrolled .floating-platoo,
+  .platoo-ui[data-view='map'] .floating-platoo { height: 67px; left: -9px; bottom: 1px; }
+  /* Map: a little higher, so the OpenStreetMap credit in the corner stays readable. */
+  .platoo-ui[data-view='map'] .floating-ai { bottom: 94px; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .platoo-ui .floating-ai { transition: none; }
+}
+
+/* Chat header: 44 × 44 px buttons (easy to tap); the icons keep their size. */
+.platoo-ui .assistant-header { gap: 6px; }
+.platoo-ui .assistant-header > button { width: 44px; height: 44px; flex: none; }
+/* "วิธีเปิดไมโครโฟน": a 44 px tall tap area. */
+.platoo-chat .mic-help > button { min-height: 44px; padding: 0 4px; }
+
+/* Phones: Thai text needs room for its vowels and tone marks. (.platoo-ui twice: beats older phone rules.) Descriptions and body text are at
+   least 14 px; short labels (menu, badges, dates, kickers) at least 12 px. Kept last so it wins. */
+@media (max-width: 640px) {
+  .platoo-ui.platoo-ui :is(
+    .kiosk-card-copy > small,
+    .kiosk-greeting > span,
+    .floating-ai-copy > small,
+    .page-intro,
+    .official-programmes > p,
+    .dept-summary,
+    .quiz-cta-text > small,
+    .news-excerpt,
+    .news-more,
+    .place-list small,
+    .panel-heading small
+  ) { font-size: 14px; line-height: 1.55; }
+  .platoo-ui.platoo-ui .floating-ai-copy > small { line-height: 1.3; }
+  .platoo-chat .assistant-map-action { font-size: 14px; }
+  .platoo-chat .voice-stop { font-size: 13px; }
+  .platoo-ui.platoo-ui :is(
+    .mobile-nav span,
+    .kiosk-assistant .assistant-label,
+    .kiosk-menu-heading > span,
+    .map-kicker,
+    .page-title > div > span,
+    .dept-levels > span,
+    .dept-link,
+    .map-search > button,
+    .place-list > p,
+    .leaflet-pin > small,
+    .show-places-button small
+  ) { font-size: 12px; }
+  .platoo-ui.platoo-ui :is(.page-title > div > span, .kiosk-assistant .assistant-label, .kiosk-menu-heading > span) { letter-spacing: 0; }
+  .platoo-chat .chat-date,
+  .platoo-chat .assistant-header small,
+  .platoo-chat .assistant-header small span { font-size: 12px; }
+}
+
+/* Dark mode: readable colours (WCAG 4.5 : 1 or more on the dark cards). */
+/* "เปิดแผนที่วิทยาลัย" in the chat: --navy turns light blue in dark mode, so the words go dark. */
+.platoo-ui[data-theme='dark'] .assistant-map-action { color: #062033; }
+/* Career chips and "ดูข้อมูล" on the programme cards: a lighter tint of the programme colour. */
+.platoo-ui[data-theme='dark'] .dept-careers span,
+.platoo-ui[data-theme='dark'] .dept-foot .dept-link { color: color-mix(in srgb, var(--dept) 60%, white); }
+/* Dates in the announcement list. */
+.platoo-ui[data-theme='dark'] .notice-date { color: #f08a72; }
+/* ปวช. / ปวส. badges (both themes): a deeper orange so the white letters pass 4.5 : 1. */
+.platoo-ui .dept-levels > span:not(.level-bachelor) { background: #a9531a; }
+
+/* Portrait kiosk screens (e.g. 1080 × 1920): the menu cards are tall, so the words get the same
+   size as on a landscape kiosk instead of the small-laptop size. */
+@media (min-width: 900px) and (min-height: 1400px) and (orientation: portrait) {
+  .platoo-ui .kiosk-card-copy strong { font-size: 34px; white-space: normal; }
+  .platoo-ui .kiosk-card-copy small { font-size: 20px; line-height: 1.5; }
+  .platoo-ui .kiosk-greeting strong { font-size: 26px; }
+  .platoo-ui .kiosk-greeting span { font-size: 18px; }
+  .platoo-ui .kiosk-assistant .assistant-label { font-size: 16px; }
+  .platoo-ui .kiosk-map-button span { font-size: 20px; }
+}
+
+/* The chat panel takes focus when it opens on touch screens; no outline around the whole panel
+   (its buttons and text box keep their own focus ring). */
+.platoo-ui .assistant:focus { outline: none; }
+
+/* Phones: one line under the map title says how to use the map ("แตะหมุดหรือชื่ออาคาร…"); the
+   bigger "แตะหมุดบนแผนที่" card is hidden there to keep the map large. */
+@media (max-width: 640px) {
+  .platoo-ui.platoo-ui .map-page-heading p { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; max-width: calc(100% - 70px); }
+}
+
+/* Programme detail: "จบแล้วทำงานอะไรได้" and "ทักษะที่ได้" are information, not buttons — tinted
+   labels with no border or solid fill, so nobody tries to tap them. */
+.platoo-ui .dept-detail .room-chips span { border-color: transparent; border-radius: 8px; }
+.platoo-ui .dept-detail .career-chips span {
+  color: color-mix(in srgb, var(--dept) 78%, black);
+  background: color-mix(in srgb, var(--dept) 12%, transparent);
+  border-color: transparent;
+}
+.platoo-ui[data-theme='dark'] .dept-detail .career-chips span { color: color-mix(in srgb, var(--dept) 60%, white); background: color-mix(in srgb, var(--dept) 22%, transparent); }
+/* Skills in the programme detail: a soft grey label (the line above removed their border). */
+.platoo-ui .dept-detail .room-chips:not(.career-chips) span { background: var(--soft); color: var(--ink); }
+
+/* 2D map zoomed out (.pins-far, set in map.js): no names, smaller pins, so the campus does not turn
+   into one pile of labels. The chosen building keeps its name. Zoom in to see every name. */
+.platoo-ui .pins-far .leaflet-pin:not(.active) > small { display: none; }
+.platoo-ui .pins-far .leaflet-pin:not(.active) > b,
+.platoo-ui .pins-far .leaflet-pin:not(.active) > b.has-logo,
+.platoo-ui .pins-far .leaflet-pin:not(.active) > b.has-icon { width: 28px; height: 28px; border-width: 2px; font-size: 11px; }
+.platoo-ui .pins-far .leaflet-pin:not(.active) > b.has-icon > i { font-size: 14px; }
+.platoo-ui .pins-far .leaflet-pin:not(.active) > b > em { top: -7px; left: -7px; min-width: 16px; height: 16px; font-size: 10px; border-width: 1px; }
+
+/* ---- Touch screens (phones, the kiosk): every control at least ~44px to tap ---- */
+@media (pointer: coarse) {
+  .platoo-ui .icon-button { width: 44px; height: 44px; }
+  .platoo-ui .mobile-panel-close { width: 44px; height: 44px; }
+  .platoo-ui .chat-input button { width: 44px; height: 44px; flex: none; }
+  .platoo-ui .search-box > button { width: 40px; height: 40px; margin-right: -8px; }
+  .platoo-ui .suggestions button,
+  .platoo-ui .filters button,
+  .platoo-ui .map-filter-row button { min-height: 44px; height: auto; }
+  /* Buttons that keep their look but get a larger invisible tap area */
+  .platoo-ui .map-search button,
+  .platoo-chat .rate-btn { position: relative; }
+  .platoo-ui .map-search button::after,
+  .platoo-chat .rate-btn::after { content: ""; position: absolute; inset: -6px -4px; }
+  .platoo-ui .featured-dots button::before { inset: -17px -8px; }
+}
+
+/* ---- Keyboard focus: show where typing goes (the inputs themselves have no outline) ---- */
+.platoo-ui .search-box:focus-within,
+.platoo-ui .map-search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 25%, transparent); }
+.platoo-ui .chat-input input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 25%, transparent); }
+.platoo-ui button:focus-visible, .platoo-ui a:focus-visible, .platoo-chat button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* Cover for news without a photo (app.js newsCover): kind, subject and date on the kind's colour. */
+.platoo-ui .news-cover {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  width: 100%; height: 100%; padding: 16px 18px; overflow: hidden; color: #fff; text-align: left;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255,255,255,.16) 0 22%, transparent 23%),
+    radial-gradient(circle at 8% 110%, rgba(255,255,255,.10) 0 30%, transparent 31%),
+    linear-gradient(135deg, color-mix(in srgb, var(--kind) 78%, #0b2233) 0%, var(--kind) 60%, color-mix(in srgb, var(--kind) 75%, #fff) 100%);
+}
+.platoo-ui .news-cover-kind {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+  border-radius: 999px; background: rgba(255,255,255,.22); font-size: 13px; font-weight: 700; letter-spacing: .01em;
+}
+.platoo-ui .news-cover-kind svg { width: 15px; height: 15px; }
+.platoo-ui .news-cover-title {
+  max-width: 70%; font-size: clamp(17px, 2.1vw, 23px); line-height: 1.38; font-weight: 800; text-wrap: balance;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  text-shadow: 0 1px 2px rgba(0,0,0,.18);
+}
+.platoo-ui .news-cover-from { max-width: 70%; font-size: 12px; opacity: .88; }
+.platoo-ui .news-cover .news-cover-mascot,
+.platoo-ui .news-thumb .news-cover .news-cover-mascot,
+.platoo-ui .featured-photo .news-cover .news-cover-mascot {
+  position: absolute; right: 4px; bottom: -8px; width: auto; height: 80%; max-width: 34%; padding: 0;
+  object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.22)); transform: none;
+}
+.platoo-ui .news-cover.small { padding: 12px 14px; }
+.platoo-ui .news-cover.small .news-cover-title { font-size: 15px; -webkit-line-clamp: 3; }
+.platoo-ui .news-cover.small .news-cover-kind { font-size: 12px; padding: 3px 9px; }
+.platoo-ui .news-cover.detail { height: 210px; border-radius: 14px; margin-bottom: 12px; }
+
+/* "คุณคือน้องปลาทูสาขาไหน?" game (markup in app.js quizHtml). --pq is the result department's colour. */
+.platoo-ui .dept-quiz { --pq: #6b3fa0; text-align: left; }
+.platoo-ui .dept-quiz h2 { margin: 10px 0 14px; font-size: 21px; line-height: 1.45; }
+.platoo-ui .dept-quiz button { font-family: inherit; line-height: inherit; cursor: pointer; }
+.platoo-ui .dept-quiz :is(.pq-option, .pq-start, .pq-ghost, .pq-back, .pq-dept button):focus-visible { outline: 3px solid color-mix(in srgb, var(--pq) 55%, transparent); outline-offset: 2px; }
+.platoo-ui .pq-intro { text-align: center; }
+.platoo-ui .pq-intro > p { margin: 0 auto; max-width: 460px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.platoo-ui .pq-intro > small { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.platoo-ui .pq-wall { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 18px 4px 4px; }
+.platoo-ui .pq-wall img { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--soft); border-radius: 12px; }
+.platoo-ui .pq-wall img:nth-child(odd) { transform: rotate(-4deg); }
+.platoo-ui .pq-wall img:nth-child(even) { transform: rotate(4deg) translateY(3px); }
+.platoo-ui .pq-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 18px; }
+.platoo-ui .pq-steps span { padding: 6px 12px; color: var(--ink); font-size: 13px; background: var(--soft); border-radius: 99px; }
+.platoo-ui .pq-steps b { color: var(--pq); }
+.platoo-ui .pq-start { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 28px; color: white; font-size: 17px; font-weight: 800; background: linear-gradient(120deg, #6b3fa0, #13a39a); border: 0; border-radius: 99px; box-shadow: 0 10px 24px rgba(60,40,140,.28); transition: transform .15s; }
+.platoo-ui .pq-start:hover { transform: translateY(-2px); }
+.platoo-ui .pq-start:active { transform: scale(.97); }
+.platoo-ui .pq-start svg { width: 16px; height: 16px; fill: currentColor; }
+.platoo-ui .pq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding-right: 44px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.platoo-ui .pq-back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; color: var(--ink); font-size: 13px; font-weight: 700; background: var(--soft); border: 0; border-radius: 99px; }
+.platoo-ui .pq-back svg { width: 16px; height: 16px; }
+.platoo-ui .pq-progress { height: 8px; margin: 6px 0 14px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.platoo-ui .pq-progress i { display: block; height: 100%; background: linear-gradient(90deg, #6b3fa0, #13a39a, #ffb020); border-radius: inherit; transition: width .3s; }
+.platoo-ui .pq-kind { display: inline-block; padding: 3px 12px; color: #6b3fa0; font-size: 12px; font-weight: 800; background: color-mix(in srgb, #6b3fa0 12%, transparent); border-radius: 99px; }
+.platoo-ui .pq-kind.direct { color: #0d7f78; background: color-mix(in srgb, #13a39a 14%, transparent); }
+.platoo-ui .pq-kind.deep { color: #b35f00; background: color-mix(in srgb, #ffb020 20%, transparent); }
+.platoo-ui[data-theme='dark'] .pq-kind { color: #c9b2f0; }
+.platoo-ui[data-theme='dark'] .pq-kind.direct { color: #7fe0d8; }
+.platoo-ui[data-theme='dark'] .pq-kind.deep { color: #ffc861; }
+.platoo-ui .pq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.platoo-ui .pq-option { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.45; text-align: left; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; transition: transform .12s, border-color .12s, background .12s; }
+.platoo-ui .pq-option:hover { border-color: var(--pq); background: color-mix(in srgb, var(--pq) 6%, var(--surface)); transform: translateY(-2px); }
+.platoo-ui .pq-option:active { transform: scale(.98); }
+.platoo-ui .pq-key { flex: none; display: grid; place-items: center; width: 32px; height: 32px; color: var(--pq); font-weight: 800; background: color-mix(in srgb, var(--pq) 13%, transparent); border-radius: 50%; }
+.platoo-ui[data-theme='dark'] .pq-key { color: #d6c6f5; }
+.platoo-ui .pq-banner { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 10px 14px; background: linear-gradient(120deg, color-mix(in srgb, #ffb020 16%, var(--surface)), color-mix(in srgb, #6b3fa0 10%, var(--surface))); border-radius: 16px; }
+.platoo-ui .pq-banner > span:last-child { display: flex; flex-direction: column; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.platoo-ui .pq-banner strong { color: var(--text); font-size: 15px; }
+.platoo-ui .pq-peek { flex: none; display: flex; }
+.platoo-ui .pq-peek img { width: 44px; height: 44px; object-fit: contain; background: var(--surface); border: 2px solid var(--surface); border-radius: 50%; }
+.platoo-ui .pq-peek img + img { margin-left: -14px; }
+/* Result */
+.platoo-ui .dept-quiz.pq-result { width: min(720px, calc(100% - 28px)); }
+.platoo-ui .pq-hero { margin: 8px 0 14px; padding: 18px 16px 20px; text-align: center; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--pq) 26%, var(--surface)), color-mix(in srgb, var(--pq) 8%, var(--surface)) 70%); border-radius: 24px; }
+.platoo-ui .pq-hero img { display: block; width: min(230px, 62%); margin: 0 auto -4px; filter: drop-shadow(0 12px 16px rgba(0,0,0,.18)); animation: pq-pop .5s ease-out both; }
+.platoo-ui .pq-you { display: block; color: var(--muted); font-size: 14px; font-weight: 700; }
+.platoo-ui .dept-quiz .pq-hero h2 { margin: 2px 0 8px; font-size: 28px; line-height: 1.3; color: color-mix(in srgb, var(--pq) 72%, var(--text)); }
+.platoo-ui .pq-nick { display: inline-block; padding: 5px 16px; color: white; font-size: 14px; font-weight: 800; background: var(--pq); border-radius: 99px; }
+.platoo-ui .pq-about { margin: 0 0 14px; color: var(--text); font-size: 15px; line-height: 1.75; }
+.platoo-ui .pq-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.platoo-ui .pq-boxes > div { padding: 12px 14px; background: color-mix(in srgb, var(--pq) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--pq) 20%, transparent); border-radius: 16px; }
+.platoo-ui .dept-quiz .pq-boxes h3 { margin: 0 0 6px; color: color-mix(in srgb, var(--pq) 72%, var(--text)); font-size: 15px; }
+.platoo-ui .pq-boxes ul { margin: 0; padding: 0; list-style: none; }
+.platoo-ui .pq-boxes li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.65; }
+.platoo-ui .pq-boxes li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; background: var(--pq); border-radius: 50%; }
+.platoo-ui .dept-quiz h3.pq-heading { margin: 18px 0 8px; font-size: 15px; }
+.platoo-ui .pq-axis { display: grid; grid-template-columns: 1fr minmax(90px, 1.3fr) 1fr; align-items: center; gap: 10px; margin: 6px 0; color: var(--muted); font-size: 13px; }
+.platoo-ui .pq-axis > span:first-child { text-align: right; }
+.platoo-ui .pq-axis > span.on { color: var(--text); font-weight: 800; }
+.platoo-ui .pq-bar { position: relative; height: 8px; background: var(--border); border-radius: 99px; }
+.platoo-ui .pq-bar i { position: absolute; top: 50%; width: 18px; height: 18px; background: var(--pq); border: 3px solid var(--surface); border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.25); transform: translate(-50%, -50%); }
+.platoo-ui .pq-dept { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid color-mix(in srgb, var(--pq) 45%, transparent); border-radius: 16px; }
+.platoo-ui .pq-dept > span { flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px; }
+.platoo-ui .pq-dept strong { font-size: 16px; }
+.platoo-ui .pq-dept small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.platoo-ui .pq-dept button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; color: white; font-size: 14px; font-weight: 700; background: var(--pq); border: 0; border-radius: 99px; }
+.platoo-ui .pq-dept button + button { color: var(--text); background: transparent; border: 1.5px solid var(--border); }
+.platoo-ui .pq-dept button svg { width: 18px; height: 18px; }
+.platoo-ui .pq-second { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 12px; color: var(--muted); font-size: 14px; line-height: 1.55; background: var(--soft); border-radius: 14px; }
+.platoo-ui .pq-second img { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.platoo-ui .pq-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.platoo-ui .pq-actions .pq-start { flex: 1 1 200px; }
+.platoo-ui .pq-ghost { flex: 1 1 160px; min-height: 52px; padding: 0 20px; color: var(--text); font-size: 15px; font-weight: 700; background: transparent; border: 1.5px solid var(--border); border-radius: 99px; }
+@keyframes pq-pop { from { opacity: 0; transform: scale(.7) translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .platoo-ui .pq-hero img { animation: none; } .platoo-ui .pq-option, .platoo-ui .pq-start { transition: none; } }
+@media (max-width: 640px) {
+  .platoo-ui .pq-options, .platoo-ui .pq-boxes { grid-template-columns: 1fr; }
+  .platoo-ui .pq-option { min-height: 56px; }
+  .platoo-ui .dept-quiz h2 { font-size: 19px; }
+  .platoo-ui .dept-quiz .pq-hero h2 { font-size: 24px; }
+  .platoo-ui .pq-axis { grid-template-columns: 1fr 72px 1fr; gap: 8px; font-size: 12px; }
+}
+@media (min-width: 1024px) {
+  .platoo-ui .dept-quiz h2 { font-size: 25px; }
+  .platoo-ui .pq-option { min-height: 76px; font-size: 18px; }
+  .platoo-ui .pq-key { width: 38px; height: 38px; font-size: 18px; }
+  .platoo-ui .pq-intro > p, .platoo-ui .pq-about, .platoo-ui .pq-boxes li { font-size: 17px; }
+  .platoo-ui .dept-quiz.pq-result { width: min(780px, calc(100% - 28px)); }
+  .platoo-ui .dept-quiz .pq-hero h2 { font-size: 34px; }
+}
+/* Save the result card (phone) / scan to get it (kiosk). */
+.platoo-ui .pq-save { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 16px; }
+.platoo-ui .pq-save .pq-start { width: 100%; }
+.platoo-ui .pq-save .pq-start svg { width: 20px; height: 20px; fill: none; }
+.platoo-ui .pq-save .pq-start:disabled { opacity: .7; cursor: progress; }
+.platoo-ui .pq-save > small { color: var(--muted); font-size: 13px; }
+.platoo-ui .card-qr.pq-save { flex-direction: row; gap: 18px; padding: 14px 18px; background: color-mix(in srgb, var(--pq) 9%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--pq) 45%, transparent); border-radius: 18px; }
+.platoo-ui .card-qr.pq-save .qr { flex: none; width: 150px; height: 150px; }
+.platoo-ui .card-qr.pq-save p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.platoo-ui .card-qr.pq-save strong { display: block; color: var(--text); font-size: 20px; }
+/* Card page (opened from the kiosk QR): the picture to save. */
+.platoo-ui .pq-cardview { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.platoo-ui .dept-quiz .pq-cardview h2 { margin: 6px 40px 4px; }
+.platoo-ui .pq-card-img { display: block; width: min(100%, 420px); aspect-ratio: 3 / 4; border-radius: 18px; box-shadow: 0 14px 34px rgba(0,0,0,.22); -webkit-touch-callout: default; user-select: auto; }
+.platoo-ui .pq-card-wait { display: grid; place-items: center; color: var(--muted); font-weight: 700; background: color-mix(in srgb, var(--pq) 12%, var(--surface)); box-shadow: none; }
+.platoo-ui .pq-cardview .pq-start, .platoo-ui .pq-cardview .pq-ghost { width: min(100%, 420px); flex: none; }
+.platoo-ui .pq-cardview .pq-start svg { width: 20px; height: 20px; fill: none; }
+.platoo-ui .pq-cardview .pq-start:disabled { opacity: .6; }
+.platoo-ui .pq-cardview > small { color: var(--muted); font-size: 13px; }
+/* Question screens: bigger, bolder and higher contrast so they read from a step back at the kiosk. */
+.platoo-ui .dept-quiz { font-family: 'Noto Sans Thai', 'IBM Plex Sans Thai', sans-serif; }
+.platoo-ui .dept-quiz:not(.pq-result) { width: min(640px, calc(100% - 24px)); padding-top: 22px; }
+.platoo-ui .pq-top { color: var(--text); font-size: 15px; font-weight: 800; }
+.platoo-ui .pq-progress { height: 12px; margin: 8px 0 18px; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.platoo-ui .pq-kind { padding: 5px 14px; font-size: 14px; }
+.platoo-ui .dept-quiz:not(.pq-result) h2 { margin: 12px 0 18px; font-size: 24px; font-weight: 800; line-height: 1.4; color: var(--text); }
+.platoo-ui .pq-options { gap: 12px; }
+.platoo-ui .pq-option { gap: 14px; min-height: 68px; padding: 12px 16px; font-size: 17px; font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--pq) 5%, var(--surface)); border: 2px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: 18px; box-shadow: 0 2px 0 color-mix(in srgb, var(--text) 8%, transparent); animation: pq-rise .28s ease-out both; }
+.platoo-ui .pq-option:nth-child(2) { animation-delay: .04s; }
+.platoo-ui .pq-option:nth-child(3) { animation-delay: .08s; }
+.platoo-ui .pq-option:nth-child(4) { animation-delay: .12s; }
+.platoo-ui .pq-option:nth-child(5) { animation-delay: .16s; }
+.platoo-ui .pq-option:nth-child(6) { animation-delay: .2s; }
+.platoo-ui .pq-option:hover { border-color: color-mix(in srgb, var(--pq) 70%, var(--text)); background: color-mix(in srgb, var(--pq) 12%, var(--surface)); }
+.platoo-ui .pq-key, .platoo-ui[data-theme='dark'] .pq-key { width: 40px; height: 40px; color: #fff; font-size: 18px; background: linear-gradient(135deg, #7b4dff, #6b3fa0); box-shadow: 0 3px 8px rgba(107,63,160,.35); }
+.platoo-ui[data-theme='dark'] .pq-option:hover { border-color: #a98be6; }
+.platoo-ui .pq-banner strong { font-size: 17px; }
+.platoo-ui .pq-banner > span:last-child { font-size: 14px; }
+@keyframes pq-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .platoo-ui .pq-option { animation: none; } }
+@media (max-width: 640px) {
+  .platoo-ui .dept-quiz:not(.pq-result) h2 { font-size: 21px; }
+  .platoo-ui .pq-option { min-height: 60px; font-size: 16px; }
+  .platoo-ui .pq-key, .platoo-ui[data-theme='dark'] .pq-key { width: 36px; height: 36px; font-size: 16px; }
+}
+@media (min-width: 1024px) {
+  .platoo-ui .dept-quiz:not(.pq-result) { width: min(900px, calc(100% - 48px)); padding: 30px 34px 34px; }
+  .platoo-ui .pq-top, .platoo-ui .pq-back { font-size: 18px; }
+  .platoo-ui .pq-back { min-height: 44px; padding: 0 16px; }
+  .platoo-ui .pq-progress { height: 14px; }
+  .platoo-ui .pq-kind { font-size: 16px; padding: 6px 16px; }
+  .platoo-ui .dept-quiz:not(.pq-result) h2 { margin: 14px 0 24px; font-size: 36px; }
+  .platoo-ui .pq-options { gap: 16px; }
+  .platoo-ui .pq-option { min-height: 96px; padding: 16px 20px; gap: 18px; font-size: 23px; border-radius: 22px; }
+  .platoo-ui .pq-key, .platoo-ui[data-theme='dark'] .pq-key { width: 52px; height: 52px; font-size: 24px; }
+  .platoo-ui .pq-banner { padding: 14px 18px; }
+  .platoo-ui .pq-banner strong { font-size: 22px; }
+  .platoo-ui .pq-banner > span:last-child { font-size: 17px; }
+  .platoo-ui .pq-peek img { width: 60px; height: 60px; }
+  .platoo-ui .pq-intro h2 { font-size: 36px; }
+}
+.platoo-ui .pq-option { text-wrap: pretty; }
+.platoo-ui .dept-quiz h2 { text-wrap: balance; }

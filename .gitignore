@@ -112,3 +112,16 @@ temp/
 # Manus version file (auto-generated, not part of source)
 client/public/__manus__/version.json
 .project-config.json
+
+# Local-only tooling (dev launch configs hold throwaway test passwords)
+.claude/launch.json
+.claude/settings.local.json
+.manus-logs/
+
+# Local database backups (contain user data / password hashes)
+.db-backups/
+# output of pnpm ai:test
+scripts/ai-test-report.md
+
+# Building data backups made by scripts/updateCampusMap2569.js
+scripts/backups/
